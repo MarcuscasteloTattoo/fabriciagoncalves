@@ -261,15 +261,21 @@ img { max-width: 100%; display: block; }
 .qf-next:hover { background: var(--gold); color: #111; }
 .qf-next svg { width: 1rem; height: 1rem; }
 .qf .btn-wa { margin-top: 1.5rem; border: 0; cursor: pointer; font-family: inherit; }
-.qf-done { text-align: center; }
-.qf-done .qf-q { text-align: center; }
-.qf-done p { color: var(--hero-muted); font-size: .92rem; line-height: 1.6; }
-.qf-done strong { color: var(--gold); }
-.qf-done .qf-ig { margin-inline: auto; background: var(--gold); color: #111; box-shadow: 0 10px 28px -12px rgb(214 178 94 / .55); }
-.qf-done .qf-ig:hover, .qf-done .qf-ig:focus-visible { background: #fff; color: #111; }
-.qf-done .qf-ig svg { color: #111; }
-.qf-alt { display: block; margin-top: 1.1rem; font-size: .8rem; color: var(--hero-muted); }
-.qf-alt a { color: var(--gold); text-decoration: underline; text-underline-offset: 3px; }
+.qf-done { margin-top: .25rem; padding: clamp(1.5rem, 1rem + 2.5vw, 2.6rem); border: 1px solid rgb(255 255 255 / .12); border-radius: 1.1rem; background: #151515; text-align: left; }
+.qf-done .qf-q { margin-bottom: .9rem; text-align: left; font-size: clamp(1.7rem, 1.3rem + 1.4vw, 2.3rem); }
+.qf-done-lead { margin: 0; color: rgb(255 255 255 / .78); font-size: 1rem; line-height: 1.65; }
+.qf-msg { margin-top: 1.5rem; padding: 1.15rem 1.3rem; border: 1px dashed rgb(214 178 94 / .55); border-radius: .8rem; background: #0e0e0e; color: rgb(255 255 255 / .9); font-size: .95rem; line-height: 1.75; white-space: pre-line; overflow-wrap: anywhere; }
+.qf-send { display: flex; align-items: center; justify-content: center; gap: .75rem; width: 100%; margin-top: 1.5rem; padding: 1.15rem 1.5rem; border-radius: 999px; background: linear-gradient(90deg, #7b3fb6 0%, #c13584 45%, #e1306c 65%, #f77737 100%); color: #fff; font-size: .95rem; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; box-shadow: 0 14px 30px -14px rgb(225 48 108 / .7); transition: transform .2s, box-shadow .25s, filter .25s; }
+.qf-send svg { width: 1.6rem; height: 1.6rem; flex: none; }
+.qf-send:hover, .qf-send:focus-visible { filter: brightness(1.08); transform: translateY(-1px); box-shadow: 0 18px 34px -14px rgb(225 48 108 / .8); }
+.qf-links { display: flex; justify-content: space-between; gap: 1rem; margin-top: 1.2rem; }
+.qf-links button:last-child { text-align: right; }
+.qf-links button:first-child { text-align: left; }
+.qf-links button { padding: .35rem 0; border: 0; background: none; color: rgb(255 255 255 / .78); font: inherit; font-size: .92rem; cursor: pointer; transition: color .2s; }
+.qf-links button:hover, .qf-links button:focus-visible { color: var(--gold); }
+.qf-copied { min-height: 1.3em; margin: .6rem 0 0; color: var(--gold); font-size: .85rem; text-align: center; }
+@media (max-width: 479px) { .qf-send { gap: .55rem; padding: 1.05rem .9rem; font-size: .76rem; letter-spacing: .06em; white-space: nowrap; } .qf-send svg { width: 1.35rem; height: 1.35rem; } .qf-done { padding: 1.4rem 1.15rem; } }
+@media (prefers-reduced-motion: reduce) { .qf-send { transition: none; } }
 @media (prefers-reduced-motion: reduce) { .qf-step.is-in, .qf-step.is-out { animation: none; } .qf-bar span { transition: none; } }
 
 /* ---------- LOCALIZAÇÃO ---------- */
@@ -503,8 +509,15 @@ src="https://www.facebook.com/tr?id=1467059238230254&ev=PageView&noscript=1"
               <button type="submit" class="btn-wa"><svg aria-hidden="true"><use href="#i-mail"/></svg><span data-qf="enviar">Request My Tattoo Quote</span></button>
             </fieldset>
             <div class="qf-step qf-done" id="qf-done" role="status" hidden>
-              <h3 class="qf-q" tabindex="-1" data-qf="obrigado">Thank you!</h3>
-              <p id="qf-done-txt"></p>
+              <h3 class="qf-q" tabindex="-1" id="qf-done-title">All set!</h3>
+              <p class="qf-done-lead" data-qf="doneLead">Your tattoo request is ready. Open my Instagram Direct, paste your details, and let's discuss your project.</p>
+              <div class="qf-msg" id="qf-msg"></div>
+              <a class="qf-send" id="qf-send" href="https://ig.me/m/tattoosbyfg?ref=site_fabricia" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#i-ig2"/></svg><span data-qf="send">Send on Instagram Direct</span></a>
+              <div class="qf-links">
+                <button type="button" id="qf-edit" data-qf="edit">Edit my answers</button>
+                <button type="button" id="qf-copy" data-qf="copy">Copy message</button>
+              </div>
+              <p class="qf-copied" id="qf-copied" aria-live="polite"></p>
             </div>
           </div>
         </form>
@@ -698,9 +711,9 @@ const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 TXT.pt.press = {"tipo": {"Press": "Imprensa", "Award": "Prêmio"}, "amazon": "Ver na Amazon", "read": "Ler matéria", "ampliar": "Ampliar: ", "itens": [["Destaque em uma entrevista de duas páginas com a artista.", "Entrevista de duas páginas com Fabricia Gonçalves na DGN Tattoo Magazine"], ["Entrevista com a artista na edição 23.", "Edição 23 da The Tattoo Industry Magazine com a página sobre Fabricia Gonçalves"], ["3º lugar em Lettering.", "Fabricia Gonçalves segurando o troféu da All Stars Tattoo Convention"], ["Entrevista com a artista em destaque.", "Matéria da Frizz Magazine sobre Fabricia Gonçalves"], ["3º lugar em Lettering, Tampa, FL.", "Placa e troféu de 3º lugar em Best Lettering na Tampa Tattoo Arts Convention 2022"], ["Trabalhos premiados em Dotwork, Lettering e Geométrico.", "Fabricia Gonçalves com medalhas e a placa de 2º lugar em Best Dot Work no Ink The Bay 2022"]]};
 TXT.en.press = {"tipo": {"Press": "Press", "Award": "Award"}, "amazon": "View on Amazon", "read": "Read article", "ampliar": "Enlarge: ", "itens": [["Featured in a two-page artist interview.", "Two-page interview with Fabricia Gonçalves in DGN Tattoo Magazine"], ["Artist interview in Issue 23.", "Issue 23 of The Tattoo Industry Magazine with the artist page about Fabricia Gonçalves"], ["3rd place in Lettering.", "Fabricia Gonçalves holding the All Stars Tattoo Convention trophy"], ["Featured artist interview.", "Frizz Magazine article about Fabricia Gonçalves"], ["3rd place in Lettering, Tampa, FL.", "Best Lettering 3rd place plaque and trophy from the Tampa Tattoo Arts Convention 2022"], ["Award-winning work in Dotwork, Lettering and Geometric.", "Fabricia Gonçalves with medals and the Best Dot Work 2nd place plaque at Ink The Bay 2022"]]};
 TXT.es.press = {"tipo": {"Press": "Prensa", "Award": "Premio"}, "amazon": "Ver en Amazon", "read": "Leer artículo", "ampliar": "Ampliar: ", "itens": [["Destacada en una entrevista de dos páginas.", "Entrevista de dos páginas con Fabricia Gonçalves en DGN Tattoo Magazine"], ["Entrevista con la artista en la edición 23.", "Edición 23 de The Tattoo Industry Magazine con la página sobre Fabricia Gonçalves"], ["3.er lugar en Lettering.", "Fabricia Gonçalves sosteniendo el trofeo de la All Stars Tattoo Convention"], ["Entrevista destacada con la artista.", "Artículo de Frizz Magazine sobre Fabricia Gonçalves"], ["3.er lugar en Lettering, Tampa, FL.", "Placa y trofeo de 3.er lugar en Best Lettering de la Tampa Tattoo Arts Convention 2022"], ["Trabajos premiados en Dotwork, Lettering y Geométrico.", "Fabricia Gonçalves con medallas y la placa de 2.º lugar en Best Dot Work en Ink The Bay 2022"]]};
-TXT.pt.qf = {"back": "Voltar", "step": "Etapa {a} de {b}", "q1": "Qual estilo de tatuagem você procura?", "o_Realism": "Realismo", "o_Lettering": "Lettering", "o_Geometric": "Geométrico", "o_ColorFreestyle": "Color Freestyle", "o_Other": "Outro", "q2": "Qual o tamanho do seu projeto?", "o_Small": "Pequeno", "o_Medium": "Médio", "o_Large": "Grande", "q3": "Conte sua ideia de tatuagem", "hint": "Descreva o conceito, o local do corpo e as referências que você tem em mente.", "descLabel": "Descrição da tatuagem", "descPh": "Ex.: um retrato realista no antebraço…", "cont": "Continuar", "q4": "O que você procura?", "o_goal1": "Uma tatuagem personalizada de alta qualidade", "o_goal2": "Algo mais simples e econômico", "q5": "As sessões de dia inteiro começam em US$ 1.400. Isso está dentro do seu orçamento?", "o_Yes": "Sim", "o_No": "Não", "q6": "Quase lá! Como podemos falar com você?", "nome": "Nome", "nomePh": "Seu nome completo", "tel": "Telefone", "email": "E-mail", "emailPh": "voce@exemplo.com", "enviar": "Solicitar meu orçamento", "errDesc": "Descreva sua ideia em algumas palavras.", "errNome": "Digite seu nome.", "errTel": "Digite um telefone válido dos EUA com 10 dígitos.", "errEmail": "Digite um e-mail válido.", "obrigado": "Obrigado!", "done": "Obrigado, {n}! Estamos te levando para o Instagram da Fabricia…", "send": "Abrir o Instagram", "mailAlt": "Prefere e-mail? Envie suas respostas para {e}"};
-TXT.en.qf = {"back": "Back", "step": "Step {a} of {b}", "q1": "What style of tattoo are you looking for?", "o_Realism": "Realism", "o_Lettering": "Lettering", "o_Geometric": "Geometric", "o_ColorFreestyle": "Color Freestyle", "o_Other": "Other", "q2": "What size is your project?", "o_Small": "Small", "o_Medium": "Medium", "o_Large": "Large", "q3": "Tell us about your tattoo idea", "hint": "Describe the concept, placement and any references you have in mind.", "descLabel": "Tattoo description", "descPh": "E.g. a realistic portrait on my forearm…", "cont": "Continue", "q4": "What are you looking for?", "o_goal1": "A high-quality custom tattoo", "o_goal2": "Something simpler and more affordable", "q5": "Full-day sessions start at $1,400. Is this within your budget?", "o_Yes": "Yes", "o_No": "No", "q6": "Almost done! How can we reach you?", "nome": "Name", "nomePh": "Your full name", "tel": "Phone", "email": "Email", "emailPh": "you@example.com", "enviar": "Request My Tattoo Quote", "errDesc": "Please describe your idea in a few words.", "errNome": "Please enter your name.", "errTel": "Please enter a valid 10-digit US phone number.", "errEmail": "Please enter a valid email address.", "obrigado": "Thank you!", "done": "Thanks, {n}! Taking you to Fabricia's Instagram…", "send": "Open Instagram", "mailAlt": "Prefer email? Send your answers to {e}"};
-TXT.es.qf = {"back": "Volver", "step": "Paso {a} de {b}", "q1": "¿Qué estilo de tatuaje buscas?", "o_Realism": "Realismo", "o_Lettering": "Lettering", "o_Geometric": "Geométrico", "o_ColorFreestyle": "Color Freestyle", "o_Other": "Otro", "q2": "¿De qué tamaño es tu proyecto?", "o_Small": "Pequeño", "o_Medium": "Mediano", "o_Large": "Grande", "q3": "Cuéntanos tu idea de tatuaje", "hint": "Describe el concepto, la zona del cuerpo y las referencias que tengas en mente.", "descLabel": "Descripción del tatuaje", "descPh": "Ej.: un retrato realista en el antebrazo…", "cont": "Continuar", "q4": "¿Qué estás buscando?", "o_goal1": "Un tatuaje personalizado de alta calidad", "o_goal2": "Algo más sencillo y económico", "q5": "Las sesiones de día completo empiezan en US$1,400. ¿Está dentro de tu presupuesto?", "o_Yes": "Sí", "o_No": "No", "q6": "¡Casi listo! ¿Cómo podemos contactarte?", "nome": "Nombre", "nomePh": "Tu nombre completo", "tel": "Teléfono", "email": "Correo electrónico", "emailPh": "tu@ejemplo.com", "enviar": "Solicitar mi presupuesto", "errDesc": "Describe tu idea en pocas palabras.", "errNome": "Escribe tu nombre.", "errTel": "Escribe un teléfono de EE. UU. válido de 10 dígitos.", "errEmail": "Escribe un correo electrónico válido.", "obrigado": "¡Gracias!", "done": "¡Gracias, {n}! Te estamos llevando al Instagram de Fabricia…", "send": "Abrir Instagram", "mailAlt": "¿Prefieres correo? Envía tus respuestas a {e}"};
+TXT.pt.qf = {"back": "Voltar", "step": "Etapa {a} de {b}", "q1": "Qual estilo de tatuagem você procura?", "o_Realism": "Realismo", "o_Lettering": "Lettering", "o_Geometric": "Geométrico", "o_ColorFreestyle": "Color Freestyle", "o_Other": "Outro", "q2": "Qual o tamanho do seu projeto?", "o_Small": "Pequeno", "o_Medium": "Médio", "o_Large": "Grande", "q3": "Conte sua ideia de tatuagem", "hint": "Descreva o conceito, o local do corpo e as referências que você tem em mente.", "descLabel": "Descrição da tatuagem", "descPh": "Ex.: um retrato realista no antebraço…", "cont": "Continuar", "q4": "O que você procura?", "o_goal1": "Uma tatuagem personalizada de alta qualidade", "o_goal2": "Algo mais simples e econômico", "q5": "As sessões de dia inteiro começam em US$ 1.400. Isso está dentro do seu orçamento?", "o_Yes": "Sim", "o_No": "Não", "q6": "Quase lá! Como podemos falar com você?", "nome": "Nome", "nomePh": "Seu nome completo", "tel": "Telefone", "email": "E-mail", "emailPh": "voce@exemplo.com", "enviar": "Solicitar meu orçamento", "errDesc": "Descreva sua ideia em algumas palavras.", "errNome": "Digite seu nome.", "errTel": "Digite um telefone válido dos EUA com 10 dígitos.", "errEmail": "Digite um e-mail válido.", "send": "Enviar pelo Instagram", "doneTitle": "Tudo pronto, {n}!", "doneLead": "Seu pedido de tatuagem está pronto. Abra meu Direct do Instagram, cole seus dados e vamos conversar sobre o seu projeto.", "edit": "Editar minhas respostas", "copy": "Copiar mensagem", "copied": "Mensagem copiada! É só colar na conversa do Instagram.", "copyFail": "Não foi possível copiar. Selecione o texto acima e copie manualmente."};
+TXT.en.qf = {"back": "Back", "step": "Step {a} of {b}", "q1": "What style of tattoo are you looking for?", "o_Realism": "Realism", "o_Lettering": "Lettering", "o_Geometric": "Geometric", "o_ColorFreestyle": "Color Freestyle", "o_Other": "Other", "q2": "What size is your project?", "o_Small": "Small", "o_Medium": "Medium", "o_Large": "Large", "q3": "Tell us about your tattoo idea", "hint": "Describe the concept, placement and any references you have in mind.", "descLabel": "Tattoo description", "descPh": "E.g. a realistic portrait on my forearm…", "cont": "Continue", "q4": "What are you looking for?", "o_goal1": "A high-quality custom tattoo", "o_goal2": "Something simpler and more affordable", "q5": "Full-day sessions start at $1,400. Is this within your budget?", "o_Yes": "Yes", "o_No": "No", "q6": "Almost done! How can we reach you?", "nome": "Name", "nomePh": "Your full name", "tel": "Phone", "email": "Email", "emailPh": "you@example.com", "enviar": "Request My Tattoo Quote", "errDesc": "Please describe your idea in a few words.", "errNome": "Please enter your name.", "errTel": "Please enter a valid 10-digit US phone number.", "errEmail": "Please enter a valid email address.", "send": "Send on Instagram Direct", "doneTitle": "All set, {n}!", "doneLead": "Your tattoo request is ready. Open my Instagram Direct, paste your details, and let's discuss your project.", "edit": "Edit my answers", "copy": "Copy message", "copied": "Message copied! Just paste it in the Instagram chat.", "copyFail": "Couldn't copy automatically. Select the text above and copy it."};
+TXT.es.qf = {"back": "Volver", "step": "Paso {a} de {b}", "q1": "¿Qué estilo de tatuaje buscas?", "o_Realism": "Realismo", "o_Lettering": "Lettering", "o_Geometric": "Geométrico", "o_ColorFreestyle": "Color Freestyle", "o_Other": "Otro", "q2": "¿De qué tamaño es tu proyecto?", "o_Small": "Pequeño", "o_Medium": "Mediano", "o_Large": "Grande", "q3": "Cuéntanos tu idea de tatuaje", "hint": "Describe el concepto, la zona del cuerpo y las referencias que tengas en mente.", "descLabel": "Descripción del tatuaje", "descPh": "Ej.: un retrato realista en el antebrazo…", "cont": "Continuar", "q4": "¿Qué estás buscando?", "o_goal1": "Un tatuaje personalizado de alta calidad", "o_goal2": "Algo más sencillo y económico", "q5": "Las sesiones de día completo empiezan en US$1,400. ¿Está dentro de tu presupuesto?", "o_Yes": "Sí", "o_No": "No", "q6": "¡Casi listo! ¿Cómo podemos contactarte?", "nome": "Nombre", "nomePh": "Tu nombre completo", "tel": "Teléfono", "email": "Correo electrónico", "emailPh": "tu@ejemplo.com", "enviar": "Solicitar mi presupuesto", "errDesc": "Describe tu idea en pocas palabras.", "errNome": "Escribe tu nombre.", "errTel": "Escribe un teléfono de EE. UU. válido de 10 dígitos.", "errEmail": "Escribe un correo electrónico válido.", "send": "Enviar por Instagram", "doneTitle": "¡Todo listo, {n}!", "doneLead": "Tu solicitud de tatuaje está lista. Abre mi Direct de Instagram, pega tus datos y hablemos de tu proyecto.", "edit": "Editar mis respuestas", "copy": "Copiar mensaje", "copied": "¡Mensaje copiado! Solo pégalo en el chat de Instagram.", "copyFail": "No se pudo copiar. Selecciona el texto de arriba y cópialo."};
 
 let L = TXT.pt;
 const STARS = '<svg aria-hidden="true"><use href="#i-star"/></svg>'.repeat(5);
@@ -845,13 +858,54 @@ document.querySelectorAll(".cta-jump").forEach((a) => a.addEventListener("click"
   const nome = $("f-nome"), tel = $("f-tel"), email = $("f-email"), desc = $("f-desc");
   const data = {};
   let doneInfo = null;
-  const IG_DM = "https://ig.me/m/tattoosbyfg?ref=site_fabricia";
+  /* mensagem que a pessoa cola no Direct (sempre em inglês, para a Fabricia) */
+  const montarMsg = () => [
+    "Hi Fabricia! I'd like to start a tattoo project.", "",
+    `Style: ${data.style}`, `Size: ${data.size}`, `Looking for: ${data.goal}`,
+    `Within budget ($1,400+ full-day sessions): ${data.budget}`, `Idea: ${data.description}`,
+    `Name: ${nome.value.trim()}`, `Phone: ${tel.value}`, `Email: ${email.value.trim()}`,
+  ].join("\n");
   const renderDone = () => {
     if (!doneInfo) return;
-    const t = Q(), txt = t.done.replace("{n}", esc(doneInfo.n));
-    const alt = esc(t.mailAlt).replace("{e}", `<a href="${doneInfo.url}">${esc(site.email)}</a>`);
-    $("qf-done-txt").innerHTML = `${txt}<a class="btn-wa qf-ig" href="${IG_DM}" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#i-ig2"/></svg>${esc(t.send)}</a><span class="qf-alt">${alt}</span>`;
+    const t = Q();
+    $("qf-done-title").textContent = t.doneTitle.replace("{n}", doneInfo.n);
+    $("qf-msg").textContent = doneInfo.msg;
   };
+  function copiar(txt) {
+    let ok = false;
+    try { const ta = document.createElement("textarea"); ta.value = txt; ta.setAttribute("readonly", ""); ta.style.cssText = "position:fixed;top:0;left:0;opacity:0"; document.body.appendChild(ta); ta.select(); ok = document.execCommand("copy"); ta.remove(); } catch (_) {}
+    try { if (navigator.clipboard) navigator.clipboard.writeText(txt).catch(() => {}); ok = ok || !!navigator.clipboard; } catch (_) {}
+    return ok;
+  }
+  const avisar = (ok) => { $("qf-copied").textContent = ok ? Q().copied : Q().copyFail; };
+  /* botão principal: copia a mensagem, registra o Lead no Meta Pixel (uma vez) e abre o Direct */
+  $("qf-send").addEventListener("click", () => {
+    if (!doneInfo) return;
+    avisar(copiar(doneInfo.msg));
+    try {
+      if (window.fbq && !form.dataset.leadSent) {
+        form.dataset.leadSent = "1";
+        fbq("track", "Lead", {
+          content_name: "Tattoo quote request",
+          content_category: data.style,
+          tattoo_size: data.size,
+          looking_for: data.goal,
+          within_budget: data.budget,
+          site_language: L.lang,
+        }, { eventID: "lead-" + Date.now() + "-" + Math.random().toString(36).slice(2, 8) });
+      }
+    } catch (_) {}
+  });
+  $("qf-copy").addEventListener("click", () => { if (doneInfo) avisar(copiar(doneInfo.msg)); });
+  $("qf-edit").addEventListener("click", () => {
+    const done = $("qf-done");
+    done.hidden = true; $("qf-copied").textContent = "";
+    form.querySelector(".qf-top").style.visibility = "";
+    steps.forEach((st, i) => { st.hidden = i !== 0; st.className = "qf-step" + (i === 0 ? " is-in" : ""); });
+    cur = 0; ui();
+    const q = steps[0].querySelector(".qf-q"); if (q) q.focus({ preventScroll: true });
+    rolarAte(form);
+  });
   /* troca os textos do formulário conforme o idioma (as respostas enviadas continuam em inglês) */
   window.updateQF = () => {
     const t = Q();
@@ -922,28 +976,12 @@ document.querySelectorAll(".cta-jump").forEach((a) => a.addEventListener("click"
       `Name: ${nome.value.trim()}`, `Phone: ${tel.value}`, `Email: ${email.value.trim()}`,
     ];
     const mailUrl = `mailto:${site.email}?subject=${encodeURIComponent("Tattoo quote request – " + nome.value.trim())}&body=${encodeURIComponent(linhas.join("\n"))}`;
-    /* Meta Pixel: conversão de Lead (uma vez por envio concluído) */
-    try {
-      if (window.fbq && !form.dataset.leadSent) {
-        form.dataset.leadSent = "1";
-        fbq("track", "Lead", {
-          content_name: "Tattoo quote request",
-          content_category: data.style,
-          tattoo_size: data.size,
-          looking_for: data.goal,
-          within_budget: data.budget,
-          site_language: L.lang,
-        }, { eventID: "lead-" + Date.now() + "-" + Math.random().toString(36).slice(2, 8) });
-      }
-    } catch (_) {}
-    doneInfo = { n: nome.value.trim().split(" ")[0], url: mailUrl };
+    doneInfo = { n: nome.value.trim().split(" ")[0], url: mailUrl, msg: montarMsg() };
     renderDone();
     const done = $("qf-done"), from = steps[cur];
     from.hidden = true; done.hidden = false; done.className = "qf-step qf-done is-in";
     form.querySelector(".qf-top").style.visibility = "hidden"; bar.style.width = "100%";
     done.querySelector(".qf-q").focus({ preventScroll: true });
-    /* redireciona para a página de destino (conversa no Instagram) depois que o Lead foi registrado */
-    setTimeout(() => { window.location.href = IG_DM; }, 1200);
   });
   window.updateQF();
 })();
