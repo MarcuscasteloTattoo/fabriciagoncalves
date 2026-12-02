@@ -565,6 +565,8 @@ src="https://www.facebook.com/tr?id=1467059238230254&ev=PageView&noscript=1"
 const site = {
   whatsapp: "",
   email: "contact@tattoosbyfg.com",
+  /* cada pedido concluído é enviado para este webhook do Make (planilha de leads) */
+  webhook: "https://hook.eu2.make.com/cc3v5hzubnun7shd5dp8vi95fncyz7j3",
   /* carrossel "Projetos recentes" — textos em TXT.*.estilos, na mesma ordem */
   estilos: [
     { img: "assets/projetos/pj-01.webp" },
@@ -988,6 +990,26 @@ document.querySelectorAll(".cta-jump").forEach((a) => a.addEventListener("click"
       `Name: ${nome.value.trim()}`, `Instagram: @${igUser(ig.value)}`, `Phone: ${tel.value}`, `Email: ${email.value.trim()}`,
     ];
     const mailUrl = `mailto:${site.email}?subject=${encodeURIComponent("Tattoo quote request – " + nome.value.trim())}&body=${encodeURIComponent(linhas.join("\n"))}`;
+    /* envia o lead para o Make -> Google Sheets (formato de formulário, sem CORS).
+       Os nomes dos campos são iguais aos títulos das colunas da planilha. */
+    try {
+      const partes = nome.value.trim().split(/\s+/);
+      const dataHora = new Intl.DateTimeFormat("sv-SE", { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date());
+      const lead = new URLSearchParams({
+        "Date": dataHora,
+        "Tattoo Style": data.style,
+        "Project Size": data.size,
+        "Tattoo Description": data.description || "",
+        "Looking For": data.goal,
+        "Within Budget": data.budget,
+        "First Name": partes[0] || "",
+        "Last Name": partes.slice(1).join(" "),
+        "Instagram": "@" + igUser(ig.value),
+        "Phone": tel.value,
+        "Email": email.value.trim(),
+      });
+      if (site.webhook) fetch(site.webhook, { method: "POST", body: lead, mode: "no-cors", keepalive: true }).catch(() => {});
+    } catch (_) {}
     doneInfo = { n: nome.value.trim().split(" ")[0], url: mailUrl, msg: montarMsg() };
     renderDone();
     const done = $("qf-done"), from = steps[cur];
